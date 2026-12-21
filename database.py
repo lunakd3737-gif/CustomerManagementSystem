@@ -1,8 +1,10 @@
-
 import sqlite3
 import hashlib
 import secrets
 from pathlib import Path
+import phonenumbers
+from phonenumbers import NumberParseException
+from email_validator import validate_email, EmailNotValidError
 
 # ==================================================
 # DATABASE LOCATION
@@ -54,6 +56,50 @@ def verify_password(password, stored):
             return False
 
     return secrets.compare_digest(password, stored)
+
+
+# ==================================================
+# EMAIL VALIDATION
+# ==================================================
+
+def verify_email(email_str):
+    if not email_str or not str(email_str).strip():
+        return ""
+
+    try:
+        return validate_email(
+            str(email_str).strip(),
+            check_deliverability=False
+        ).normalized
+
+    except EmailNotValidError:
+        return False
+
+
+# ==================================================
+# PHONE NUMBER VALIDATION
+# ==================================================
+
+def validate_phone(number_str):
+    if not number_str or not str(number_str).strip():
+        return False
+
+    try:
+        parsed_number = phonenumbers.parse(
+            str(number_str).strip(),
+            "ET"
+        )
+
+        if not phonenumbers.is_valid_number(parsed_number):
+            return False
+
+        return phonenumbers.format_number(
+            parsed_number,
+            phonenumbers.PhoneNumberFormat.E164
+        )
+
+    except NumberParseException:
+        return False
 
 
 # ==================================================
@@ -159,10 +205,6 @@ def migrate_customers_table():
             WHERE rowid = ?
         """, (customer_id, row["rowid"]))
 
-    # Add unique indexes for non-empty customer phone and email.
-    # If old records contain duplicates, indexes are skipped;
-    # add/update validation still checks for duplicates.
-
     try:
         conn.execute("""
             CREATE UNIQUE INDEX IF NOT EXISTS
@@ -214,6 +256,18 @@ def register_user(
     if not full_name.strip() or not username.strip() or not password:
         return False, "Please fill in all required fields."
 
+    if email:
+        email = verify_email(email)
+
+        if not email:
+            return False, "Please enter a valid email address."
+
+    if phone:
+        phone = validate_phone(phone)
+
+        if not phone:
+            return False, "Please enter a valid phone number."
+
     conn = get_connection()
 
     try:
@@ -232,8 +286,8 @@ def register_user(
         """, (
             full_name.strip(),
             username.strip(),
-            email.strip() or None,
-            phone.strip() or None,
+            email.strip(),
+            phone.strip(),
             hash_password(password),
             role
         ))
@@ -246,8 +300,10 @@ def register_user(
 
         if "username" in message:
             return False, "Username already exists."
+
         if "email" in message:
             return False, "Email already exists."
+
         if "phone" in message:
             return False, "Phone number already exists."
 
@@ -302,6 +358,7 @@ def check_customer_duplicate(phone, email, customer_id=None):
                 SELECT customer_id FROM customers
                 WHERE phone = ?
             """
+
             params = [phone]
 
             if customer_id:
@@ -316,6 +373,7 @@ def check_customer_duplicate(phone, email, customer_id=None):
                 SELECT customer_id FROM customers
                 WHERE LOWER(TRIM(email)) = ?
             """
+
             params = [email]
 
             if customer_id:
@@ -342,6 +400,17 @@ def add_customer(**data):
     if not phone:
         return False, "Phone number is required."
 
+    phone = validate_phone(phone)
+
+    if not phone:
+        return False, "Please enter a valid phone number."
+
+    if email:
+        email = verify_email(email)
+
+        if not email:
+            return False, "Please enter a valid email address."
+
     duplicate = check_customer_duplicate(phone, email)
 
     if duplicate:
@@ -352,34 +421,27 @@ def add_customer(**data):
     try:
         conn.execute("BEGIN IMMEDIATE")
 
-        # Check duplicates again inside the write transaction.
         if conn.execute(
             "SELECT 1 FROM customers WHERE phone = ?",
             (phone,)
         ).fetchone():
+            conn.rollback()
             return False, "This phone number already exists."
 
         if email and conn.execute(
             "SELECT 1 FROM customers WHERE LOWER(TRIM(email)) = ?",
             (email.lower(),)
         ).fetchone():
+            conn.rollback()
             return False, "This email address already exists."
 
-        number = conn.execute(
-            "SELECT COUNT(*) FROM customers"
-        ).fetchone()[0] + 1
-
-        customer_id = f"C{number:03d}"
-
-        conn.execute("""
+        cursor = conn.execute("""
             INSERT INTO customers (
-                customer_id, first_name, last_name,
-                gender, phone, email, address,
-                status, customer_type
+                first_name, last_name, gender, phone, email,
+                address, status, customer_type
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (
-            customer_id,
             data.get("first_name", "").strip(),
             data.get("last_name", "").strip(),
             data.get("gender", "Male"),
@@ -389,6 +451,13 @@ def add_customer(**data):
             data.get("status", "Active"),
             data.get("customer_type", "Regular")
         ))
+
+        customer_id = f"C{cursor.lastrowid:03d}"
+
+        conn.execute(
+            "UPDATE customers SET customer_id = ? WHERE id = ?",
+            (customer_id, cursor.lastrowid)
+        )
 
         conn.commit()
         return True, f"Customer {customer_id} saved successfully."
@@ -418,6 +487,7 @@ def get_customers():
     """).fetchall()
 
     conn.close()
+
     return [dict(row) for row in rows]
 
 
@@ -431,6 +501,17 @@ def update_customer(customer_id, **data):
 
     if not phone:
         return False, "Phone number is required."
+
+    phone = validate_phone(phone)
+
+    if not phone:
+        return False, "Please enter a valid phone number."
+
+    if email:
+        email = verify_email(email)
+
+        if not email:
+            return False, "Please enter a valid email address."
 
     duplicate = check_customer_duplicate(
         phone, email, customer_id
@@ -547,6 +628,7 @@ def search_customers(query):
     """, (query, query, query, query, query)).fetchall()
 
     conn.close()
+
     return [dict(row) for row in rows]
 
 
@@ -595,6 +677,7 @@ def get_users():
     """).fetchall()
 
     conn.close()
+
     return [dict(row) for row in rows]
 
 
@@ -641,10 +724,26 @@ def get_user_profile(user_id):
     """, (user_id,)).fetchone()
 
     conn.close()
+
     return dict(user) if user else None
 
 
+# ==================================================
+# UPDATE USER PROFILE
+# ==================================================
+
 def update_user_profile(user_id, full_name, email, phone):
+
+    email = verify_email(email) if email else ""
+
+    if email is False:
+        return False, "Please enter a valid email address."
+
+    phone = validate_phone(phone) if phone else ""
+
+    if phone is False:
+        return False, "Please enter a valid phone number."
+
     conn = get_connection()
 
     try:
@@ -662,6 +761,7 @@ def update_user_profile(user_id, full_name, email, phone):
 
         if "email" in message:
             return False, "This email address is already in use."
+
         if "phone" in message:
             return False, "This phone number is already in use."
 
