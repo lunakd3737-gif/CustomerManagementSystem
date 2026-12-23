@@ -34,6 +34,7 @@ The application allows users to register, view, search, update, and delete custo
 
 - Python
 - CustomTkinter
+- Tkinter
 - SQLite
 - Visual Studio Code
 - Git and GitHub
@@ -77,7 +78,7 @@ pip install -r requirements.txt
 
 ### 3. Run the Application
 
-Run the following command:
+Run the following commands:
 
 ```bash
 python main.py
@@ -85,7 +86,7 @@ python main.py
 
 ## Database
 
-The application uses SQLite to store customer and user information.
+The application uses SQLite to store customers and user's information.
 
 ## Project Purpose
 
