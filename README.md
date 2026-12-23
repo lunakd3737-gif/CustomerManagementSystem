@@ -98,11 +98,14 @@ The purpose of this project is to provide a simple and organized system for mana
 ## Version
 
 1.0
+
 ## Group Members
 
-    NAME                 ID
-1.ABEL HUMNESA           0050/18
-2.AMEN KEDIR             0179/18
-3.BETHLEHEM DAWIT        0329/18
-4.NEBIYU IBRAHIM         1293/18
-5.MESFIN GEBREMEDHIN     1113/18
+| No. | NAME | ID |
+|---|---|---|
+| 1 | ABEL HUMNESA | 0050/18 |
+| 2 | AMEN KEDIR | 0179/18 |
+| 3 | BETHLEHEM DAWIT | 0329/18 |
+| 4 | NEBIYU IBRAHIM | 1293/18 |
+| 5 | MESFIN GEBREMEDHIN | 1113/18 |
+
