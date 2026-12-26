@@ -1,22 +1,25 @@
-
 # Customer Management System (CMS)
 
 ## Project Information
 
-**Project Name:** Customer Management System  
-**Organization:** GoalZone Technologies  
-**Version:** 1.0  
-**Programming Language:** Python
+- **Project Name:** Customer Management System
+- **Organization:** GoalZone Technologies
+- **Version:** 1.0
+- **Programming Language:** Python
+- **Project Type:** Desktop Application
 
 ## Description
 
 The Customer Management System (CMS) is a desktop application designed to help businesses manage customer information easily and efficiently.
 
-The application allows users to register, view, search, update, and delete customer records.
+The system allows managers and customers to access different features according to their account roles. Managers can manage customer records, while customers can access their personal accounts and submit record update requests.
 
 ## Main Features
 
-- User Login
+### Manager Features
+- Manager Login
+- First-Run Manager Account Setup
+- Create Additional Manager Accounts
 - Dashboard Overview
 - Customer Registration
 - View Customer Records
@@ -25,10 +28,20 @@ The application allows users to register, view, search, update, and delete custo
 - Delete Customer Records
 - Customer Status Management
 - Customer Type Management
+- Approve or Reject Customer Update Requests
 - Account Settings
 - Reports
 - About Page
 - Logout
+
+### Customer Features
+- Separate Customer Login
+- Customer Registration
+- Personal Customer Portal
+- View Personal Profile
+- Access Linked Customer Record
+- Submit Customer Record Update Requests
+- View Account Information
 
 ## Technologies Used
 
@@ -36,60 +49,106 @@ The application allows users to register, view, search, update, and delete custo
 - CustomTkinter
 - SQLite
 - Visual Studio Code
-- Git and GitHub
+- Git
+- GitHub
 
 ## Project Structure
 
 ```text
 CustomerManagementSystem/
 │
-├── assets/
-├── docs/
 ├── pages/
 │   ├── __init__.py
+│   ├── customer_portal.py
+│   ├── customers.py
 │   ├── dashboard.py
+│   ├── manager_auth.py
 │   ├── reports.py
 │   └── welcome.py
 │
-├── screenshots/
+├── tests/
+│   └── test_manager_accounts.py
+│
+├── customer_app.py
 ├── database.py
 ├── main.py
-├── customers.db
-├── cms.db
-├── requirements.txt
 ├── README.md
+├── requirements.txt
 └── .gitignore
 ```
 
-## Installation
+## Installation and Setup
 
 ### 1. Install Python
 
-Download and install Python on your computer.
+Download and install Python from:
 
-### 2. Install Required Libraries
+https://www.python.org/downloads/
 
-Open the terminal and run:
+### 2. Clone the Repository
+
+```bash
+git clone https://github.com/lunakd3737-gif/CustomerManagementSystem.git
+```
+
+### 3. Open the Project Folder
+
+```bash
+cd CustomerManagementSystem
+```
+
+### 4. Install Required Libraries
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Run the Application
-
-Run the following command:
+### 5. Run the Manager Application
 
 ```bash
 python main.py
 ```
 
+On the first launch, create the initial manager account. After successful login, the manager dashboard will open.
+
+### 6. Run the Customer Application
+
+```bash
+python customer_app.py
+```
+
+Customers can register and log in through the separate customer application.
+
+### 7. Run Manager Account Tests
+
+```bash
+python tests/test_manager_accounts.py
+```
+
+The tests use temporary databases and do not modify the main customer database.
+
 ## Database
 
 The application uses SQLite to store customer and user information.
 
+The database operations are implemented in `database.py`.
+
+The system supports:
+- Manager account management
+- Customer account management
+- Customer record management
+- Customer profile information
+- Customer update requests
+
+The initial manager account is created during the first application setup. Only authorized managers can create additional manager accounts.
+
+Customer accounts are created separately and linked to their corresponding customer records.
+
+Customer record update requests require manager approval or rejection.
+
 ## Project Purpose
 
-The purpose of this project is to provide a simple and organized system for managing business customer information.
+The purpose of this project is to provide a simple, secure, and organized solution for managing business customer information.
 
 ## Developer
 
@@ -97,7 +156,7 @@ The purpose of this project is to provide a simple and organized system for mana
 
 ## Version
 
-1.0
+**1.0**
 
 ## Group Members
 
@@ -108,4 +167,8 @@ The purpose of this project is to provide a simple and organized system for mana
 | 3 | BETHLEHEM DAWIT | 0329/18 |
 | 4 | NEBIYU IBRAHIM | 1293/18 |
 | 5 | MESFIN GEBREMEDHIN | 1113/18 |
+
+## GitHub Repository
+
+https://github.com/lunakd3737-gif/CustomerManagementSystem
 
