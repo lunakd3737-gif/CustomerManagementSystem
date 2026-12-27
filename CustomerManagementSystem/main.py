@@ -1,12 +1,13 @@
 
 from database import init_db
-from pages.welcome import WelcomeApp
 
 
 def main():
     init_db()
 
-    app = WelcomeApp()
+    from pages.manager_auth import create_manager_auth_app
+
+    app = create_manager_auth_app()
     app.mainloop()
 
 
